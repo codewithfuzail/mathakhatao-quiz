@@ -1250,10 +1250,17 @@
     $("next-btn").textContent = (idx === TOTAL-1) ? "লেভেলের ফলাফল দেখো 🏆" : "পরের প্রশ্ন →";
     $("lifeline-btn").disabled = true;
     $("next-btn").focus({preventScroll:true});
-    /* ব্যাখ্যা পড়ার সময় দাও — নিজে বোতাম চাপলেই পরের প্রশ্ন */
+    /* ৩ সেকেন্ড পর নিজে নিজে পরের প্রশ্নে যাবে; চাইলে আগেই বোতাম চাপা যাবে */
+    clearTimeout(autoNextTimer);
+    autoNextTimer = setTimeout(function(){
+      if(!answered) return;
+      next();
+    }, 3000);
   }
 
+  var autoNextTimer = null;
   function next(){
+    clearTimeout(autoNextTimer);
     if(idx < TOTAL-1){ idx++; renderQuestion(); }
     else finish();
   }
