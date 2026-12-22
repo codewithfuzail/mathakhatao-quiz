@@ -333,6 +333,14 @@
     padding:12px 18px;box-shadow:0 5px 0 #000;transition:transform .08s,box-shadow .08s;
   }
   .next-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
+  /* পরের প্রশ্নের বোতাম পর্দার নিচে আটকে থাকে — স্ক্রোল ছাড়াই চাপা যায় */
+  .feedback.show{padding-bottom:96px}
+  .feedback.show .next-btn{
+    position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));
+    transform:translateX(-50%);width:min(584px,calc(100vw - 36px));
+    margin:0;z-index:60;box-shadow:0 5px 0 #000,0 12px 28px rgba(0,0,0,.45);
+  }
+  .feedback.show .next-btn:active{transform:translateX(-50%) translateY(4px);box-shadow:0 1px 0 #000}
 
   /* ---------- result ---------- */
   .result{text-align:center;padding-top:18px}
@@ -1810,6 +1818,7 @@
     $("feedback").className = "feedback";
     $("q-card").classList.remove("shake-card");
     mascotReact("think");
+    window.scrollTo({top:0, behavior:"smooth"});
     startTimer();
   }
 
@@ -1913,6 +1922,11 @@
     $("next-btn").textContent = (idx === TOTAL-1) ? (mode === "daily" ? "চ্যালেঞ্জের ফলাফল দেখো 🏆" : "লেভেলের ফলাফল দেখো 🏆") : "পরের প্রশ্ন →";
     $("lifeline-btn").disabled = true;
     $("next-btn").focus({preventScroll:true});
+    /* ব্যাখ্যাটা পর্দার বাইরে থাকলে নিজে নিজে স্ক্রল করে দেখাও */
+    setTimeout(function(){
+      var r = fb.getBoundingClientRect();
+      if(r.bottom > window.innerHeight - 80) fb.scrollIntoView({behavior:"smooth", block:"end"});
+    }, 80);
     /* ৩ সেকেন্ড পর নিজে নিজে পরের প্রশ্নে যাবে; চাইলে আগেই বোতাম চাপা যাবে */
     clearTimeout(autoNextTimer);
     autoNextTimer = setTimeout(function(){
@@ -2523,7 +2537,7 @@
       var small = apkBtn.querySelector("small");
       var oldText = small ? small.textContent : "";
       if(small) small.textContent = "⏳ অ্যাপ তৈরি হচ্ছে, একটু অপেক্ষা করো…";
-      fetch("mathakhao-quiz.apk.b64?v=3").then(function(res){
+      fetch("mathakhao-quiz.apk.b64?v=4").then(function(res){
         if(!res.ok) throw new Error("download failed");
         return res.text();
       }).then(function(text){

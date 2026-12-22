@@ -1,5 +1,5 @@
 /* মাথা খাটাও কুইজ — অফলাইন সার্ভিস ওয়ার্কার */
-var CACHE = "matha-khatao-v3";
+var CACHE = "matha-khatao-v4";
 var ASSETS = [
   "./",
   "./index.html",
