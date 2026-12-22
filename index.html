@@ -461,6 +461,9 @@
   .lb-name{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .lb-meta{color:var(--muted);font-size:13.5px}
   .lb-score{font-family:"Baloo Da 2",sans-serif;font-weight:800;color:var(--yellow)}
+  .lb-tabs{display:flex;gap:8px;margin:0 0 10px}
+  .lb-tab{flex:1;font-family:"Baloo Da 2",sans-serif;font-weight:800;font-size:15.5px;padding:9px 6px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+  .lb-tab.active{background:var(--yellow);color:#2a0d52;border-color:var(--yellow)}
   .name-row{display:flex;gap:9px;margin-top:12px}
   .name-row input{
     flex:1;min-width:0;background:var(--bg2);color:var(--ink);
@@ -676,20 +679,25 @@
 
     <div class="feature-grid">
       <button class="feature-btn" id="daily-challenge-btn" type="button">📅 আজকের চ্যালেঞ্জ<small id="daily-challenge-sub">প্রতিদিন নতুন ১০টা প্রশ্ন</small></button>
-      <button class="feature-btn" id="leaderboard-btn" type="button" aria-expanded="false">🏆 লিডারবোর্ড<small>তোমার সেরা স্কোরগুলো</small></button>
+      <button class="feature-btn" id="leaderboard-btn" type="button" aria-expanded="false">🏆 লিডারবোর্ড<small>সবার সেরা স্কোর একসাথে</small></button>
       <button class="feature-btn wide" id="install-btn" type="button" hidden>📲 অ্যাপটা ফোনে বসাও<small>হোম স্ক্রিনে আইকন, অফলাইনেও খেলা যাবে</small></button>
       <a class="feature-btn wide apk-btn" id="apk-download-btn" href="mathakhao-quiz.apk" download="mathakhao-quiz.apk">📱 অ্যাপ ডাউনলোড করো<small>Android APK — একবার নামালে ইন্টারনেট ছাড়াই খেলা যাবে</small></a>
     </div>
 
     <div class="panel" id="leaderboard-panel" hidden>
       <h2>🏆 লিডারবোর্ড</h2>
+      <div class="lb-tabs" role="tablist">
+        <button class="lb-tab active" id="lb-tab-global" type="button">🌍 সবার স্কোর</button>
+        <button class="lb-tab" id="lb-tab-local" type="button">📱 আমার ফোনে</button>
+      </div>
       <ol class="lb-list" id="lb-list"></ol>
-      <p class="note" id="lb-empty">এখনো কোনো স্কোর জমা হয়নি — একটা লেভেল শেষ করলেই এখানে তোমার সেরা স্কোরগুলো দেখাবে।</p>
+      <p class="note" id="lb-empty">এখনো কোনো স্কোর জমা হয়নি — একটা লেভেল শেষ করলেই এখানে সেরা স্কোরগুলো দেখাবে।</p>
+      <p class="note" id="lb-status" hidden></p>
       <div class="name-row">
         <input id="player-name" type="text" maxlength="24" placeholder="লিডারবোর্ডে তোমার নাম" aria-label="লিডারবোর্ডে তোমার নাম" />
         <button id="save-name-btn" type="button">নাম বসাও</button>
       </div>
-      <p class="note">স্কোর এই ফোনের ব্রাউজারেই জমা থাকে — বন্ধুর ফোনে তার নিজের লিডারবোর্ড দেখাবে।</p>
+      <p class="note">নাম বসিয়ে খেললেই তোমার স্কোর সবার লিডারবোর্ডে উঠবে — সবাই সবার স্কোর দেখতে পারবে। ইন্টারনেট না থাকলে নিজের ফোনের স্কোরই দেখাবে।</p>
     </div>
     <div class="yt-row">
       <a class="yt-btn" href="https://www.youtube.com/channel/UCophXi4Ebgksq7BpL0VzLVQ" target="_blank" rel="noopener">▶ YouTube-এ সাবস্ক্রাইব করো</a>
@@ -2356,20 +2364,63 @@
     arr = arr.slice(0, 10);
     try{ localStorage.setItem("mathaKhataoLeaderboard", JSON.stringify(arr)); }catch(e){}
     renderLeaderboard();
+    submitGlobalScore(entry);
   }
-  function renderLeaderboard(){
-    var arr = loadLeaderboard();
+  /* ---------- গ্লোবাল লিডারবোর্ড (kvdb.io ফ্রি স্টোর, সবার স্কোর একসাথে) ---------- */
+  var GLOBAL_LB_URL = "https://kvdb.io/Ka1yx2WLF4hxo9nXphqUL3/scores";
+  var lbTab = "global";
+  var globalCache = null;
+  function cleanEntry(e){
+    if(!e || typeof e !== "object") return null;
+    var score = Math.floor(Number(e.score));
+    if(!isFinite(score) || score <= 0 || score > 502) return null;
+    var name = String(e.name || "").replace(/[<>"']/g, "").trim().slice(0, 24);
+    if(!name) name = "অজানা খেলোয়াড়";
+    var detail = String(e.detail || "").replace(/[<>"']/g, "").trim().slice(0, 40);
+    return {name: name, score: score, detail: detail, date: String(e.date || "").slice(0, 10)};
+  }
+  function fetchGlobalScores(){
+    return fetch(GLOBAL_LB_URL, {cache: "no-store"}).then(function(res){
+      if(!res.ok) throw new Error("http " + res.status);
+      return res.json();
+    }).then(function(data){
+      var arr = (data && Array.isArray(data.scores)) ? data.scores : [];
+      arr = arr.map(cleanEntry).filter(Boolean);
+      arr.sort(function(a,b){ return b.score - a.score; });
+      globalCache = arr.slice(0, 50);
+      return globalCache;
+    });
+  }
+  function submitGlobalScore(entry){
+    try{
+      var e = cleanEntry({name: entry.name === "আমি" ? "অজানা খেলোয়াড়" : entry.name,
+        score: entry.mode === "daily" ? Math.min(entry.score, 10) : entry.score,
+        detail: entry.detail, date: entry.date});
+      if(!e || !window.fetch) return;
+      fetchGlobalScores().then(function(arr){
+        var dup = arr.some(function(x){ return x.name === e.name && x.score === e.score && x.detail === e.detail && x.date === e.date; });
+        if(dup) return null;
+        arr.push(e);
+        arr.sort(function(a,b){ return b.score - a.score; });
+        arr = arr.slice(0, 50);
+        return fetch(GLOBAL_LB_URL, {method: "PUT", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({scores: arr})}).then(function(res){
+            if(res.ok){ globalCache = arr; if(lbTab === "global") renderLeaderboard(); }
+          });
+      }).catch(function(){ /* ইন্টারনেট না থাকলে চুপচাপ বাদ, লোকাল স্কোর তো আছেই */ });
+    }catch(err){}
+  }
+  function renderLbRows(arr){
     var list = $("lb-list");
-    if(!list) return;
     list.innerHTML = "";
     $("lb-empty").style.display = arr.length ? "none" : "block";
     var medals = ["🥇","🥈","🥉"];
-    arr.forEach(function(e, i){
+    arr.slice(0, 10).forEach(function(e, i){
       var li = document.createElement("li");
       var rank = document.createElement("span"); rank.className = "lb-rank";
       rank.textContent = medals[i] || bn(i+1) + ".";
       var name = document.createElement("span"); name.className = "lb-name";
-      name.textContent = e.name || "আমি";
+      name.textContent = e.name || "অজানা খেলোয়াড়";
       var meta = document.createElement("span"); meta.className = "lb-meta";
       meta.textContent = e.detail || "";
       var sc = document.createElement("span"); sc.className = "lb-score";
@@ -2378,6 +2429,38 @@
       list.appendChild(li);
     });
   }
+  function renderLeaderboard(){
+    if(!$("lb-list")) return;
+    var status = $("lb-status");
+    if(lbTab === "local"){
+      if(status) status.hidden = true;
+      renderLbRows(loadLeaderboard());
+      return;
+    }
+    if(globalCache){ if(status) status.hidden = true; renderLbRows(globalCache); }
+    else {
+      renderLbRows(loadLeaderboard());
+      if(status){ status.hidden = false; status.textContent = "🌍 সবার স্কোর লোড হচ্ছে…"; }
+    }
+    if(!window.fetch) return;
+    fetchGlobalScores().then(function(arr){
+      if(lbTab !== "global") return;
+      if(status) status.hidden = true;
+      renderLbRows(arr);
+    }).catch(function(){
+      if(lbTab !== "global") return;
+      renderLbRows(loadLeaderboard());
+      if(status){ status.hidden = false; status.textContent = "ইন্টারনেট পাওয়া যাচ্ছে না — আপাতত নিজের ফোনের স্কোরই দেখাচ্ছে।"; }
+    });
+  }
+  function setLbTab(tab){
+    lbTab = tab;
+    $("lb-tab-global").classList.toggle("active", tab === "global");
+    $("lb-tab-local").classList.toggle("active", tab === "local");
+    renderLeaderboard();
+  }
+  $("lb-tab-global").addEventListener("click", function(){ setLbTab("global"); beep(740,.07,"sine",0); });
+  $("lb-tab-local").addEventListener("click", function(){ setLbTab("local"); beep(660,.07,"sine",0); });
   $("leaderboard-btn").addEventListener("click", function(){
     var panel = $("leaderboard-panel");
     panel.hidden = !panel.hidden;
@@ -2537,7 +2620,7 @@
       var small = apkBtn.querySelector("small");
       var oldText = small ? small.textContent : "";
       if(small) small.textContent = "⏳ অ্যাপ তৈরি হচ্ছে, একটু অপেক্ষা করো…";
-      fetch("mathakhao-quiz.apk.b64?v=4").then(function(res){
+      fetch("mathakhao-quiz.apk.b64?v=5").then(function(res){
         if(!res.ok) throw new Error("download failed");
         return res.text();
       }).then(function(text){
