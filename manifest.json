@@ -1,0 +1,33 @@
+{
+ "background_color": "#150329",
+ "description": "প্রতিদিন মজার বাংলা ধাঁধা, সাধারণ জ্ঞান আর বুদ্ধির প্রশ্ন — লেভেল ধরে ধরে খেলো, প্রতিদিনের চ্যালেঞ্জে অংশ নাও!",
+ "dir": "ltr",
+ "display": "standalone",
+ "icons": [
+  {
+   "src": "assets/icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "maskable"
+  },
+  {
+   "src": "assets/og-image.jpg",
+   "sizes": "1200x630",
+   "type": "image/jpeg",
+   "purpose": "any"
+  }
+ ],
+ "lang": "bn",
+ "name": "মাথা খাটাও কুইজ",
+ "orientation": "portrait",
+ "scope": "./",
+ "short_name": "মাথা খাটাও",
+ "start_url": "./",
+ "theme_color": "#2a0d52"
+}
