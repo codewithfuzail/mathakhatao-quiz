@@ -430,6 +430,9 @@
   .feature-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #000}
   .feature-btn small{display:block;font-family:"Hind Siliguri",sans-serif;font-weight:600;font-size:13px;color:var(--muted);margin-top:3px}
   .feature-btn.wide{grid-column:1/-1}
+  a.feature-btn{display:block;text-decoration:none;text-align:center;box-sizing:border-box}
+  .apk-btn{background:linear-gradient(160deg,#1db954,#0e7a38);border-color:rgba(255,255,255,.65);color:#fff}
+  .apk-btn small{color:rgba(255,255,255,.9)}
   .panel{
     max-width:440px;margin:16px auto 0;text-align:left;
     background:rgba(42,13,82,.75);border:2px solid var(--line);border-radius:var(--radius);padding:16px 18px;
@@ -511,6 +514,7 @@
       <button class="feature-btn" id="daily-challenge-btn" type="button">📅 আজকের চ্যালেঞ্জ<small id="daily-challenge-sub">প্রতিদিন নতুন ১০টা প্রশ্ন</small></button>
       <button class="feature-btn" id="leaderboard-btn" type="button" aria-expanded="false">🏆 লিডারবোর্ড<small>তোমার সেরা স্কোরগুলো</small></button>
       <button class="feature-btn wide" id="install-btn" type="button" hidden>📲 অ্যাপটা ফোনে বসাও<small>হোম স্ক্রিনে আইকন, অফলাইনেও খেলা যাবে</small></button>
+      <a class="feature-btn wide apk-btn" id="apk-download-btn" href="mathakhao-quiz.apk" download="mathakhao-quiz.apk">📱 অ্যাপ ডাউনলোড করো<small>Android APK — একবার নামালে ইন্টারনেট ছাড়াই খেলা যাবে</small></a>
     </div>
 
     <div class="panel" id="leaderboard-panel" hidden>
@@ -2256,6 +2260,42 @@
       fallback();
     }catch(e){ fallback(); }
   });
+
+
+  /* ---------- Android APK ডাউনলোড ----------
+     APK ফাইলটা সাইটে টেক্সট (base64) আকারে রাখা; ক্লিক করলে ব্রাউজার
+     সেটাকে আসল APK ফাইলে বদলে ডাউনলোড করে দেয়। */
+  var apkBtn = $("apk-download-btn");
+  if(apkBtn){
+    apkBtn.addEventListener("click", function(e){
+      e.preventDefault();
+      var small = apkBtn.querySelector("small");
+      var oldText = small ? small.textContent : "";
+      if(small) small.textContent = "⏳ অ্যাপ তৈরি হচ্ছে, একটু অপেক্ষা করো…";
+      fetch("mathakhao-quiz.apk.b64?v=1").then(function(res){
+        if(!res.ok) throw new Error("download failed");
+        return res.text();
+      }).then(function(text){
+        var bin = atob(text.replace(/\s/g, ""));
+        var bytes = new Uint8Array(bin.length);
+        for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var blob = new Blob([bytes], {type: "application/vnd.android.package-archive"});
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "mathakhao-quiz.apk";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+        if(small) small.textContent = "✅ ডাউনলোড শুরু হয়েছে — ফাইলটা খুলে ইনস্টল করো";
+        setTimeout(function(){ if(small) small.textContent = oldText; }, 6000);
+      }).catch(function(){
+        if(small) small.textContent = "❌ ডাউনলোড হয়নি, ইন্টারনেট দেখে আবার চেষ্টা করো";
+        setTimeout(function(){ if(small) small.textContent = oldText; }, 6000);
+      });
+    });
+  }
 
   /* ---------- PWA: অফলাইন + হোম স্ক্রিনে বসানো ---------- */
   if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){

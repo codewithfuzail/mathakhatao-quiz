@@ -1,5 +1,5 @@
 /* মাথা খাটাও কুইজ — অফলাইন সার্ভিস ওয়ার্কার */
-var CACHE = "matha-khatao-v2";
+var CACHE = "matha-khatao-v3";
 var ASSETS = [
   "./",
   "./index.html",
@@ -29,7 +29,8 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
   var url = new URL(e.request.url);
-  if (url.origin !== self.location.origin) return; /* বাইরের অনুরোধ (ফন্ট ইত্যাদি) সরাসরি যাক */
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith(".apk.b64")) return; /* APK ডাউনলোড সবসময় নেটওয়ার্ক থেকে */ /* বাইরের অনুরোধ (ফন্ট ইত্যাদি) সরাসরি যাক */
 
   /* পেজের জন্য: আগে নেটওয়ার্ক (নতুন সংস্করণ পেতে), না পেলে ক্যাশ (অফলাইন) */
   if (e.request.mode === "navigate") {
