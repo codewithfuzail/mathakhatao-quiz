@@ -627,6 +627,68 @@
 
   /* বড় কনফেটি */
   .confetti i{width:12px;height:19px}
+
+  /* ===== ডিজাইন পলিশ: ব্র্যান্ড থিম, সরল হোম, মসৃণ অ্যানিমেশন ===== */
+  :root{--brand:#6d28d9;--brand-deep:#2a0d52;--brand-pink:#ff4d8d;--brand-grad:linear-gradient(135deg,var(--brand-pink),var(--brand))}
+  html[data-theme="light"]{--brand:#7c3aed;--brand-deep:#2a1450}
+  /* লোগো + মাসকট একই ব্র্যান্ড পরিবার: বেগুনি বলয় + হলুদ আভা */
+  .logo{width:min(132px,38vw);border-color:var(--yellow);
+    box-shadow:0 0 0 5px var(--brand),0 0 0 10px rgba(255,210,31,.35),0 18px 44px rgba(0,0,0,.5)}
+  .mascot{border-color:var(--brand-deep);
+    box-shadow:0 0 0 4px rgba(109,40,217,.55),0 6px 0 rgba(0,0,0,.45)}
+  .home h1 .hl{background:linear-gradient(90deg,var(--yellow),var(--brand-pink));
+    -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+  /* প্রধান বোতাম সবার আগে, বড় ও স্পষ্ট */
+  .start-btn{max-width:480px;font-size:clamp(29px,8vw,36px);padding:19px 22px;border-radius:24px;
+    background:linear-gradient(180deg,#ffe14d,var(--yellow) 55%,var(--yellow-deep));
+    box-shadow:0 9px 0 #000,0 0 0 5px rgba(109,40,217,.45),0 18px 36px rgba(0,0,0,.4);
+    animation:start-glow 2.4s ease-in-out infinite}
+  @keyframes start-glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.09)}}
+  .cat-picker{margin-top:24px}
+  .cat-picker h2{font-size:19px;color:var(--muted)}
+  .cat-btn{min-height:88px;border-color:rgba(42,13,82,.65)}
+  .cat-btn .cat-icon{font-size:34px}
+  /* বাকি বোতাম ছোট ও শান্ত */
+  .feature-grid{max-width:480px;gap:9px}
+  .feature-btn{min-height:58px!important;font-size:16.5px;padding:10px 8px;
+    background:linear-gradient(160deg,var(--card2),var(--card));border-color:var(--line);
+    box-shadow:0 4px 0 rgba(0,0,0,.55)}
+  .feature-btn small{font-size:12.5px}
+  .apk-btn{background:linear-gradient(160deg,#1db954,#0e7a38)}
+  .yt-btn{font-size:17px;min-height:50px}
+  .daily-share-btn,.challenge-btn{background:var(--brand-grad)}
+  /* বোতামে চাপের মাইক্রো-অ্যানিমেশন */
+  button,a.feature-btn,a.yt-btn,a.wa-btn{transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+  button:active{transform:scale(.97)}
+  .start-btn:active,.again-btn:active,.challenge-btn:active{transform:translateY(5px) scale(.99)}
+  .feedback.show .next-btn:active{transform:translateX(-50%) translateY(4px)}
+  @media (hover:hover){button:hover,a.feature-btn:hover{filter:brightness(1.07)}}
+  /* প্রশ্ন বদলে স্লাইড */
+  .q-slide{animation:q-slide .38s cubic-bezier(.2,.9,.3,1)}
+  @keyframes q-slide{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:none}}
+  .opt{animation:opt-in .34s ease backwards}
+  .opt:nth-child(2){animation-delay:.05s}.opt:nth-child(3){animation-delay:.1s}.opt:nth-child(4){animation-delay:.15s}
+  @keyframes opt-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  /* রেজাল্ট: তারা, বড় স্কোর, চোখে পড়া শেয়ার */
+  .result .trophy{font-size:92px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+  .result-stars{font-size:40px;letter-spacing:6px;line-height:1.2;min-height:48px}
+  .result-stars .star{display:inline-block;animation:star-pop .5s cubic-bezier(.2,1.8,.4,1) backwards}
+  .result-stars .star.off{opacity:.28;filter:grayscale(1)}
+  .result-stars .star:nth-child(2){animation-delay:.16s}
+  .result-stars .star:nth-child(3){animation-delay:.32s}
+  @keyframes star-pop{from{transform:scale(0) rotate(-50deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+  .score-big{font-size:clamp(96px,27vw,136px);
+    background:linear-gradient(180deg,#ffe98a,var(--yellow) 55%,var(--yellow-deep));
+    -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+    filter:drop-shadow(4px 5px 0 rgba(0,0,0,.5))}
+  .score-big small{color:var(--muted);-webkit-text-fill-color:var(--muted)}
+  .challenge-btn{font-size:26px;padding:17px 20px;border-radius:20px;
+    box-shadow:0 8px 0 #000,0 0 0 5px rgba(255,77,141,.35)}
+  .again-btn{border-radius:20px}
+  @media (prefers-reduced-motion:reduce){
+    .start-btn,.q-slide,.opt,.result-stars .star{animation:none}
+    button,a.feature-btn{transition:none}
+  }
 </style>
 </head>
 <body>
@@ -657,8 +719,14 @@
       <p class="mascot-bubble">হ্যালো! আমি <b>বুদ্ধু প্যাঁচা</b> 🦉 মাথা খাটাতে তৈরি তো?</p>
     </div>
 
+    <button class="start-btn" id="start-btn" type="button">▶ খেলা শুরু করো</button>
+    <button class="new-game-btn" id="new-game-btn" type="button" hidden>🔁 লেভেল ১ থেকে নতুন করে শুরু করো</button>
+    <p class="resume-line" id="resume-line" hidden></p>
+    <p class="best-line" id="best-line"></p>
+    <p class="streak-line" id="daily-streak-line"></p>
+
     <div class="cat-picker" role="group" aria-label="প্রশ্নের ধরন বেছে নাও">
-      <h2>কোন ধরনের প্রশ্ন খেলবে?</h2>
+      <h2>চাইলে প্রশ্নের ধরন বেছে নাও</h2>
       <div class="cat-grid">
         <button class="cat-btn selected" type="button" data-cat="সব মিলিয়ে" aria-pressed="true"><span class="cat-icon" aria-hidden="true">🎲</span><span class="cat-name">সব মিলিয়ে</span><small data-count="সব মিলিয়ে">…</small></button>
         <button class="cat-btn" type="button" data-cat="ধাঁধা" aria-pressed="false"><span class="cat-icon" aria-hidden="true">🧩</span><span class="cat-name">ধাঁধা</span><small data-count="ধাঁধা">…</small></button>
@@ -671,11 +739,6 @@
       </div>
     </div>
 
-    <button class="start-btn" id="start-btn" type="button">▶ খেলা শুরু করো</button>
-    <button class="new-game-btn" id="new-game-btn" type="button" hidden>🔁 লেভেল ১ থেকে নতুন করে শুরু করো</button>
-    <p class="resume-line" id="resume-line" hidden></p>
-    <p class="best-line" id="best-line"></p>
-    <p class="streak-line" id="daily-streak-line"></p>
 
     <div class="feature-grid">
       <button class="feature-btn" id="daily-challenge-btn" type="button">📅 আজকের চ্যালেঞ্জ<small id="daily-challenge-sub">প্রতিদিন নতুন ১০টা প্রশ্ন</small></button>
@@ -772,6 +835,7 @@
   <section class="screen result" id="screen-result">
     <div class="trophy" id="result-emoji" aria-hidden="true">🏆</div>
     <h2 id="result-title">খেলা শেষ!</h2>
+    <div class="result-stars" id="result-stars" aria-label="তারা রেটিং"></div>
     <div class="score-big"><span id="result-score">০</span><small id="result-total">/৫</small></div>
     <p class="verdict-text" id="result-verdict"></p>
 
@@ -1825,6 +1889,7 @@
 
     $("feedback").className = "feedback";
     $("q-card").classList.remove("shake-card");
+    var qc = $("q-card"); qc.classList.remove("q-slide"); void qc.offsetWidth; qc.classList.add("q-slide");
     mascotReact("think");
     window.scrollTo({top:0, behavior:"smooth"});
     startTimer();
@@ -1973,6 +2038,7 @@
     $("result-title").textContent = title;
     $("result-score").textContent = bn(score);
     $("result-total").textContent = "/" + bn(TOTAL);
+    paintStars(score,TOTAL);
     $("result-verdict").innerHTML = verdict +
       "<br>এ পর্যন্ত মোট স্কোর: <b>" + bn(totalScore) + "</b> ⭐" +
       (isNewBest ? "<br>🏅 নতুন রেকর্ড! তোমার সেরা: লেভেল <b>" + bn(bestLevel) + "</b>, স্কোর <b>" + bn(bestTotal) + "</b>" : "");
@@ -2023,6 +2089,17 @@
     confetti(score === 5 ? 220 : 110);
   }
 
+
+  function paintStars(score,total){
+    var el=$("result-stars"); if(!el) return;
+    var ratio=total?score/total:0;
+    var n=ratio>=0.9?3:ratio>=0.6?2:ratio>=0.3?1:0;
+    var html="";
+    for(var i=0;i<3;i++) html+='<span class="star'+(i<n?"":" off")+'">⭐</span>';
+    el.innerHTML=html;
+    el.setAttribute("aria-label","তারা রেটিং: "+bn(n)+"/৩");
+  }
+
   /* ---------- ডেইলি চ্যালেঞ্জের ফলাফল ---------- */
   function finishDaily(){
     var today = dateKey(new Date());
@@ -2041,6 +2118,7 @@
     $("result-title").textContent = title;
     $("result-score").textContent = bn(score);
     $("result-total").textContent = "/" + bn(TOTAL);
+    paintStars(score,TOTAL);
     $("result-verdict").innerHTML = verdict +
       "<br>🔥 টানা <b>" + bn(dailyStreak) + "</b> দিন খেলছ!";
     $("again-btn").textContent = "🏠 হোমে ফিরে যাও";
@@ -2620,7 +2698,7 @@
       var small = apkBtn.querySelector("small");
       var oldText = small ? small.textContent : "";
       if(small) small.textContent = "⏳ অ্যাপ তৈরি হচ্ছে, একটু অপেক্ষা করো…";
-      fetch("mathakhao-quiz.apk.b64?v=5").then(function(res){
+      fetch("mathakhao-quiz.apk.b64?v=6").then(function(res){
         if(!res.ok) throw new Error("download failed");
         return res.text();
       }).then(function(text){
