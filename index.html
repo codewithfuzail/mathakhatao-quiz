@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light dark" />
 <meta name="description" content="মাথা খাটাও কুইজ — ৫০০+ মজার বাংলা ধাঁধা, সাধারণ জ্ঞান, খেলা, সিনেমা, বাংলাদেশ ও বিজ্ঞানের প্রশ্ন। প্রতিদিনের চ্যালেঞ্জ আর লিডারবোর্ডও আছে! লেভেল ধরে ধরে এগিয়ে যাও: প্রতি লেভেলে ৫টা প্রশ্ন, প্রতিটায় মাত্র ১৫ সেকেন্ড! খেলো আর বন্ধুদের চ্যালেঞ্জ করো।" />
 <meta name="theme-color" content="#2a0d52" />
+<script>
+/* থিম: আগের পছন্দ থাকলে সেটা, না থাকলে ফোনের সেটিং (prefers-color-scheme) */
+(function(){try{var t=localStorage.getItem("mathaKhataoTheme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();
+</script>
 <link rel="manifest" href="manifest.json" />
 <link rel="apple-touch-icon" href="assets/icon.svg" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -470,12 +474,159 @@
   .share-card-btns .fb{color:#fff;border-color:#1877f2;background:#1877f2}
   .share-card-btns .wa{color:#04240f;border-color:#25d366;background:#25d366}
   .score-big small{font-size:.42em}
+
+  /* ===== ডিজাইন উন্নতি: থিম, রঙিন কার্ড, মাসকট, অ্যানিমেশন ===== */
+  body{font-size:18px;transition:background .3s,color .3s}
+  .wrap{padding-top:64px}
+  button{min-height:52px}
+  .top-controls{position:fixed;top:10px;right:12px;z-index:20;display:flex;gap:8px}
+  .top-btn{
+    font-family:"Baloo Da 2",sans-serif;font-weight:800;font-size:15px;min-height:48px;
+    background:var(--card);color:var(--ink);border:2.5px solid var(--line);
+    border-radius:999px;padding:8px 16px;box-shadow:0 4px 14px rgba(0,0,0,.35);
+  }
+  .top-btn:active{transform:scale(.95)}
+  .top-btn.on{background:var(--yellow);color:#171200;border-color:#000}
+
+  /* লাইট থিম */
+  html[data-theme="light"]{
+    --bg:#fff6e5;--bg2:#ffeecb;--card:#ffffff;--card2:#fff1d6;--line:#e3c98f;
+    --ink:#2a1450;--muted:#6b558f;--green-bg:#d9f7e4;--red-bg:#ffe0e4;
+  }
+  html[data-theme="light"] body{
+    background:
+      radial-gradient(700px 420px at 85% -5%, rgba(255,210,31,.35), transparent 60%),
+      radial-gradient(640px 520px at -10% 30%, rgba(255,77,141,.18), transparent 60%),
+      radial-gradient(560px 460px at 110% 85%, rgba(124,58,237,.16), transparent 60%),
+      var(--bg);
+  }
+  html[data-theme="light"] body::before{background-image:radial-gradient(rgba(42,20,80,.09) 1.5px, transparent 1.6px)}
+  html[data-theme="light"] .info-row,
+  html[data-theme="light"] .how,
+  html[data-theme="light"] .panel{background:rgba(255,255,255,.85)}
+  html[data-theme="light"] .daily-answer,
+  html[data-theme="light"] .daily-share-status,
+  html[data-theme="light"] .challenge-status,
+  html[data-theme="light"] .how li,
+  html[data-theme="light"] .feedback .explain,
+  html[data-theme="light"] .share-box p{color:#3d2766}
+  html[data-theme="light"] .home h1 .hl{text-shadow:3px 3px 0 rgba(245,166,35,.45)}
+  html[data-theme="light"] .score-big{text-shadow:4px 4px 0 rgba(245,166,35,.4)}
+  html[data-theme="light"] .q-card,
+  html[data-theme="light"] .daily{box-shadow:0 14px 34px rgba(120,80,0,.18)}
+  html[data-theme="light"] .cat-btn small{color:rgba(255,255,255,.92)}
+  html[data-theme="light"] .cat-btn.selected small{color:#5a4a00}
+  html[data-theme="light"] .feature-btn small{color:var(--muted)}
+  html[data-theme="light"] .apk-btn small{color:rgba(255,255,255,.92)}
+
+  /* রঙিন ক্যাটাগরি কার্ড + বড় আইকন */
+  .cat-btn{min-height:104px;padding:16px 10px 13px;color:#fff;border:3px solid rgba(0,0,0,.35);
+    box-shadow:0 6px 0 rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;gap:2px}
+  .cat-btn .cat-icon{font-size:40px;line-height:1.15;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+  .cat-btn .cat-name{font-size:20px}
+  .cat-btn small{color:rgba(255,255,255,.92);font-size:14px}
+  .cat-btn[data-cat="সব মিলিয়ে"]{background:linear-gradient(150deg,#a855f7,#6d28d9)}
+  .cat-btn[data-cat="ধাঁধা"]{background:linear-gradient(150deg,#ff4d8d,#c026d3)}
+  .cat-btn[data-cat="সাধারণ জ্ঞান"]{background:linear-gradient(150deg,#0ea5e9,#0369a1)}
+  .cat-btn[data-cat="মজার হিসাব"]{background:linear-gradient(150deg,#f59e0b,#d97706)}
+  .cat-btn[data-cat="খেলা"]{background:linear-gradient(150deg,#22c55e,#15803d)}
+  .cat-btn[data-cat="সিনেমা"]{background:linear-gradient(150deg,#ef4444,#991b1b)}
+  .cat-btn[data-cat="বাংলাদেশ"]{background:linear-gradient(150deg,#00a651,#f42a41)}
+  .cat-btn[data-cat="বিজ্ঞান"]{background:linear-gradient(150deg,#06b6d4,#155e75)}
+  .cat-btn.selected{background:var(--yellow);color:#171200;border-color:#000;
+    box-shadow:0 6px 0 #000,0 0 0 4px rgba(255,210,31,.45);transform:scale(1.03)}
+  .cat-btn.selected .cat-name{font-size:21px}
+
+  /* মাসকট */
+  .mascot-row{display:flex;align-items:center;gap:12px;max-width:500px;margin:4px auto 18px;text-align:left}
+  .mascot-row.compact{margin:0 auto 12px;max-width:none}
+  .mascot{
+    flex:0 0 auto;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%,#ffe98a,var(--yellow) 60%,var(--yellow-deep));
+    border:3.5px solid #000;box-shadow:0 6px 0 rgba(0,0,0,.5);
+    animation:mascot-bob 2.2s ease-in-out infinite;
+  }
+  .mascot.small{width:56px;height:56px}
+  .mascot-face{font-size:40px;line-height:1}
+  .mascot.small .mascot-face{font-size:31px}
+  .mascot.happy{animation:mascot-jump .55s ease 2}
+  .mascot.sad{animation:mascot-wobble .5s ease 2}
+  @keyframes mascot-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+  @keyframes mascot-jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px) rotate(-6deg)}70%{transform:translateY(0) rotate(5deg)}}
+  @keyframes mascot-wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+  .mascot-bubble{
+    position:relative;flex:1;margin:0;background:var(--card);color:var(--ink);
+    border:2.5px solid var(--line);border-radius:18px;padding:11px 15px;
+    font-size:16.5px;font-weight:600;line-height:1.45;box-shadow:0 8px 20px rgba(0,0,0,.22);
+  }
+  .mascot-bubble::before{
+    content:"";position:absolute;left:-11px;top:50%;width:16px;height:16px;
+    background:var(--card);border-left:2.5px solid var(--line);border-bottom:2.5px solid var(--line);
+    transform:translateY(-50%) rotate(45deg);
+  }
+  @media (prefers-reduced-motion:reduce){.mascot,.mascot.happy,.mascot.sad{animation:none}}
+
+  /* বড় ফন্ট, ছায়া, বড় ট্যাপ টার্গেট */
+  .q-card{box-shadow:0 18px 40px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14);padding:24px 22px 22px}
+  .q-text{font-size:clamp(27px,7vw,36px)}
+  .options{gap:14px}
+  .opt{min-height:66px;padding:17px 18px;font-size:clamp(19px,5.4vw,22px);
+    box-shadow:0 5px 0 rgba(0,0,0,.35)}
+  .opt .key{width:44px;height:44px;font-size:20px}
+  .cat-picker h2{font-size:23px}
+  .feature-btn{min-height:72px;font-size:19px}
+  .daily-btn,.daily-share-btn,.copy-btn,.wa-btn,.share-card-btns button,.share-card-btns a{min-height:56px}
+  .hud .pill{padding:8px 16px;font-size:17px}
+  .lifeline-btn{min-height:46px;font-size:16.5px}
+  .feedback .explain{font-size:17.5px}
+  @media (max-width:640px){
+    .wrap{padding-top:66px}
+    .cat-btn{min-height:96px}
+    .cat-btn .cat-icon{font-size:34px}
+    .mascot{width:62px;height:62px}.mascot-face{font-size:34px}
+    .top-btn{font-size:14px;padding:7px 13px;min-height:46px}
+  }
+
+  /* টাইমার: সবুজ → হলুদ → লাল + শেষ সেকেন্ডে পালস */
+  .timer-fill{transition:width .1s linear,background .3s}
+  .timer-fill.warn{background:linear-gradient(90deg,var(--yellow-deep),var(--yellow))}
+  .timer-fill.danger{background:linear-gradient(90deg,#c81e3a,var(--red))}
+  .timer-fill.pulse{animation:timer-pulse .5s ease-in-out infinite}
+  .timer-num.warn{background:var(--yellow-deep);color:#171200}
+  .timer-num.pulse{animation:timer-pulse .5s ease-in-out infinite}
+  @keyframes timer-pulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.07);filter:brightness(1.35)}}
+  @media (prefers-reduced-motion:reduce){.timer-fill.pulse,.timer-num.pulse{animation:none}}
+
+  /* ভুল উত্তরে কার্ড কাঁপা */
+  .q-card.shake-card{animation:card-shake .45s ease}
+  .opt.wrong{animation:card-shake .45s ease}
+  @keyframes card-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+  @media (prefers-reduced-motion:reduce){.q-card.shake-card,.opt.wrong{animation:none}}
+
+  /* ট্রফি অ্যানিমেশন */
+  .result .trophy{display:inline-block}
+  .result .trophy.trophy-pop{animation:trophy-pop 1.1s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes trophy-pop{
+    0%{transform:scale(0) rotate(-30deg);opacity:0}
+    55%{transform:scale(1.35) rotate(10deg);opacity:1}
+    75%{transform:scale(.92) rotate(-5deg)}
+    100%{transform:scale(1) rotate(0)}
+  }
+  @media (prefers-reduced-motion:reduce){.result .trophy.trophy-pop{animation:none}}
+
+  /* বড় কনফেটি */
+  .confetti i{width:12px;height:19px}
 </style>
 </head>
 <body>
 <div class="bg-q a" aria-hidden="true">?</div>
 <div class="bg-q b" aria-hidden="true">?</div>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+<div class="top-controls" role="group" aria-label="থিম ও মিউজিক">
+  <button class="top-btn" id="theme-btn" type="button" aria-label="লাইট বা ডার্ক থিম বদলাও">🌙 থিম</button>
+  <button class="top-btn" id="music-btn" type="button" aria-label="ব্যাকগ্রাউন্ড মিউজিক চালু বা বন্ধ করো" aria-pressed="false">🎵 মিউজিক</button>
+</div>
 
 <main class="wrap">
 
@@ -490,17 +641,22 @@
       <span>লেভেল বাড়লে <b>কঠিন</b> প্রশ্ন</span>
     </p>
 
+    <div class="mascot-row" aria-live="polite">
+      <div class="mascot" aria-hidden="true"><span class="mascot-face">🤓</span></div>
+      <p class="mascot-bubble">হ্যালো! আমি <b>বুদ্ধু প্যাঁচা</b> 🦉 মাথা খাটাতে তৈরি তো?</p>
+    </div>
+
     <div class="cat-picker" role="group" aria-label="প্রশ্নের ধরন বেছে নাও">
       <h2>কোন ধরনের প্রশ্ন খেলবে?</h2>
       <div class="cat-grid">
-        <button class="cat-btn selected" type="button" data-cat="সব মিলিয়ে" aria-pressed="true">🎲 সব মিলিয়ে<small data-count="সব মিলিয়ে">…</small></button>
-        <button class="cat-btn" type="button" data-cat="ধাঁধা" aria-pressed="false">🧩 ধাঁধা<small data-count="ধাঁধা">…</small></button>
-        <button class="cat-btn" type="button" data-cat="সাধারণ জ্ঞান" aria-pressed="false">🌍 সাধারণ জ্ঞান<small data-count="সাধারণ জ্ঞান">…</small></button>
-        <button class="cat-btn" type="button" data-cat="মজার হিসাব" aria-pressed="false">🔢 মজার হিসাব<small data-count="মজার হিসাব">…</small></button>
-        <button class="cat-btn" type="button" data-cat="খেলা" aria-pressed="false">⚽ খেলা<small data-count="খেলা">…</small></button>
-        <button class="cat-btn" type="button" data-cat="সিনেমা" aria-pressed="false">🎬 সিনেমা<small data-count="সিনেমা">…</small></button>
-        <button class="cat-btn" type="button" data-cat="বাংলাদেশ" aria-pressed="false">🇧🇩 বাংলাদেশ<small data-count="বাংলাদেশ">…</small></button>
-        <button class="cat-btn" type="button" data-cat="বিজ্ঞান" aria-pressed="false">🔬 বিজ্ঞান<small data-count="বিজ্ঞান">…</small></button>
+        <button class="cat-btn selected" type="button" data-cat="সব মিলিয়ে" aria-pressed="true"><span class="cat-icon" aria-hidden="true">🎲</span><span class="cat-name">সব মিলিয়ে</span><small data-count="সব মিলিয়ে">…</small></button>
+        <button class="cat-btn" type="button" data-cat="ধাঁধা" aria-pressed="false"><span class="cat-icon" aria-hidden="true">🧩</span><span class="cat-name">ধাঁধা</span><small data-count="ধাঁধা">…</small></button>
+        <button class="cat-btn" type="button" data-cat="সাধারণ জ্ঞান" aria-pressed="false"><span class="cat-icon" aria-hidden="true">🌍</span><span class="cat-name">সাধারণ জ্ঞান</span><small data-count="সাধারণ জ্ঞান">…</small></button>
+        <button class="cat-btn" type="button" data-cat="মজার হিসাব" aria-pressed="false"><span class="cat-icon" aria-hidden="true">🔢</span><span class="cat-name">মজার হিসাব</span><small data-count="মজার হিসাব">…</small></button>
+        <button class="cat-btn" type="button" data-cat="খেলা" aria-pressed="false"><span class="cat-icon" aria-hidden="true">⚽</span><span class="cat-name">খেলা</span><small data-count="খেলা">…</small></button>
+        <button class="cat-btn" type="button" data-cat="সিনেমা" aria-pressed="false"><span class="cat-icon" aria-hidden="true">🎬</span><span class="cat-name">সিনেমা</span><small data-count="সিনেমা">…</small></button>
+        <button class="cat-btn" type="button" data-cat="বাংলাদেশ" aria-pressed="false"><span class="cat-icon" aria-hidden="true">🇧🇩</span><span class="cat-name">বাংলাদেশ</span><small data-count="বাংলাদেশ">…</small></button>
+        <button class="cat-btn" type="button" data-cat="বিজ্ঞান" aria-pressed="false"><span class="cat-icon" aria-hidden="true">🔬</span><span class="cat-name">বিজ্ঞান</span><small data-count="বিজ্ঞান">…</small></button>
       </div>
     </div>
 
@@ -573,7 +729,12 @@
       <div class="timer-track" aria-hidden="true"><div class="timer-fill" id="timer-fill"></div></div>
     </div>
 
-    <div class="q-card">
+    <div class="mascot-row compact" aria-live="polite">
+      <div class="mascot small" aria-hidden="true"><span class="mascot-face">🤔</span></div>
+      <p class="mascot-bubble">ভালো করে ভেবে উত্তর দাও!</p>
+    </div>
+
+    <div class="q-card" id="q-card">
       <div class="q-meta">
         <span class="cat" id="q-cat">ধাঁধা</span>
         <span class="streak" id="streak"></span>
@@ -1352,7 +1513,7 @@
   /* ---------- শব্দ ---------- */
   var soundOn = true, audioCtx = null;
   try{ soundOn = localStorage.getItem("mathaKhataoSound") !== "0"; }catch(e){}
-  function beep(freq, dur, type, delay){
+  function beep(freq, dur, type, delay, vol){
     if(!soundOn) return;
     try{
       if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
@@ -1360,7 +1521,7 @@
       var t = audioCtx.currentTime + (delay||0);
       var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
       osc.type = type || "sine"; osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.12, t);
+      gain.gain.setValueAtTime(vol || 0.12, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
       osc.connect(gain); gain.connect(audioCtx.destination);
       osc.start(t); osc.stop(t + dur);
@@ -1384,10 +1545,88 @@
       soundOn = !soundOn;
       try{ localStorage.setItem("mathaKhataoSound", soundOn ? "1" : "0"); }catch(e){}
       paintSoundBtns();
+
       if(soundOn) beep(880,.1,"sine",0);
     });
   });
   paintSoundBtns();
+
+  /* ---------- থিম (লাইট/ডার্ক) ---------- */
+  function paintThemeBtn(){
+    var dark = document.documentElement.getAttribute("data-theme") !== "light";
+    $("theme-btn").textContent = dark ? "☀️ লাইট" : "🌙 ডার্ক";
+    $("theme-btn").setAttribute("aria-pressed", dark ? "false" : "true");
+  }
+  $("theme-btn").addEventListener("click", function(){
+    var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try{ localStorage.setItem("mathaKhataoTheme", next); }catch(e){}
+    paintThemeBtn();
+  });
+  paintThemeBtn();
+
+  /* ---------- ব্যাকগ্রাউন্ড মিউজিক (WebAudio, ফাইল ছাড়া) ---------- */
+  var musicOn = false, musicTimer = null, musicStep = 0;
+  try{ musicOn = localStorage.getItem("mathaKhataoMusic") === "1"; }catch(e){}
+  var MUSIC_NOTES = [523,587,659,784,880,784,659,587, 440,523,587,659,587,523,440,392];
+  function musicTick(){
+    if(!musicOn || !soundOn) return;
+    var f = MUSIC_NOTES[musicStep % MUSIC_NOTES.length];
+    beep(f, .42, "triangle", 0, 0.035);
+    if(musicStep % 4 === 0) beep(f/2, .8, "sine", 0, 0.028);
+    musicStep++;
+  }
+  function paintMusicBtn(){
+    $("music-btn").textContent = musicOn ? "🎵 মিউজিক ✓" : "🎵 মিউজিক";
+    $("music-btn").classList.toggle("on", musicOn);
+    $("music-btn").setAttribute("aria-pressed", musicOn ? "true" : "false");
+  }
+  function startMusic(){
+    if(musicTimer) return;
+    musicTick();
+    musicTimer = setInterval(musicTick, 460);
+  }
+  $("music-btn").addEventListener("click", function(){
+    musicOn = !musicOn;
+    try{ localStorage.setItem("mathaKhataoMusic", musicOn ? "1" : "0"); }catch(e){}
+    paintMusicBtn();
+    if(musicOn) startMusic();
+  });
+  paintMusicBtn();
+  /* আগেরবার মিউজিক চালু থাকলে প্রথম ছোঁয়াতেই শুরু হবে (ব্রাউজারের নিয়ম) */
+  if(musicOn){
+    var kickMusic = function(){ startMusic(); document.removeEventListener("pointerdown", kickMusic); };
+    document.addEventListener("pointerdown", kickMusic);
+  }
+
+  /* ---------- বোতামে ক্লিকের শব্দ ---------- */
+  document.addEventListener("click", function(e){
+    var el = e.target.closest ? e.target.closest("button, a") : null;
+    if(!el) return;
+    if(el.classList.contains("opt") || el.classList.contains("sound-toggle")) return;
+    beep(1150, .045, "sine", 0, 0.04);
+  });
+
+  /* ---------- মাসকট বুদ্ধু প্যাঁচা ---------- */
+  var MASCOT_HAPPY = ["বাহ! একদম ঠিক! 🎉","দারুণ মাথা খাটালে! 🧠","সাবাস! এই তো চাই! ⭐","হুররে! সঠিক উত্তর! 🥳"];
+  var MASCOT_SAD = ["উঁহু, এবার হলো না! 🙈","আরে, একটুখানি ভুল! 😅","সময়টা পালিয়ে গেল! ⏰","হাল ছেড়ো না, পরেরটা পারবে! 💪"];
+  var MASCOT_THINK = ["ভালো করে ভেবে উত্তর দাও!","মাথা খাটাও, পারবেই! 🧠","তাড়াহুড়ো নয়, ভাবো একটু!","এই প্রশ্নটা মজার, তাই না? 😄"];
+  function mascotReact(kind){
+    var face, lines, cls;
+    if(kind === "happy"){ face = "🥳"; lines = MASCOT_HAPPY; cls = "happy"; }
+    else if(kind === "sad"){ face = "🙈"; lines = MASCOT_SAD; cls = "sad"; }
+    else if(kind === "timeout"){ face = "😲"; lines = MASCOT_SAD; cls = "sad"; }
+    else { face = "🤔"; lines = MASCOT_THINK; cls = ""; }
+    document.querySelectorAll(".mascot").forEach(function(m){
+      var f = m.querySelector(".mascot-face");
+      if(f) f.textContent = face;
+      m.classList.remove("happy","sad");
+      if(cls){ void m.offsetWidth; m.classList.add(cls); }
+    });
+    document.querySelectorAll(".mascot-bubble").forEach(function(b){
+      b.textContent = lines[Math.floor(Math.random()*lines.length)];
+    });
+  }
 
   /* ---------- গেমের অবস্থা ---------- */
   var round = [], idx = 0, score = 0, streak = 0;
@@ -1569,6 +1808,8 @@
     });
 
     $("feedback").className = "feedback";
+    $("q-card").classList.remove("shake-card");
+    mascotReact("think");
     startTimer();
   }
 
@@ -1608,9 +1849,11 @@
     var num = $("timer-num"), fill = $("timer-fill");
     num.textContent = bn(sec);
     fill.style.width = (remainMs/(TIME*1000)*100) + "%";
-    var danger = sec <= 5, warn = sec <= 9;
+    var danger = sec <= 5, warn = sec <= 9, pulse = sec <= 3 && sec >= 1;
     num.classList.toggle("danger", danger && !answered);
-    fill.className = "timer-fill" + (danger ? " danger" : warn ? " warn" : "");
+    num.classList.toggle("warn", warn && !danger && !answered);
+    num.classList.toggle("pulse", pulse && !answered);
+    fill.className = "timer-fill" + (danger ? " danger" : warn ? " warn" : "") + (pulse && !answered ? " pulse" : "");
   }
 
   var PRAISE = ["একদম ঠিক! 🎉","দারুণ! সঠিক উত্তর! ⭐","বাহ! মাথা খাটালে ঠিকই! 🧠","সাবাস! ঠিক ধরেছ! 👏"];
@@ -1627,8 +1870,11 @@
     var isRight = picked === correctIdx;
     var timedOut = picked === -1;
 
-    if(isRight){ score++; totalScore++; streak++; sndCorrect(); }
-    else { streak = 0; sndWrong(); }
+    if(isRight){ score++; totalScore++; streak++; sndCorrect(); confetti(55); mascotReact("happy"); }
+    else {
+      streak = 0; sndWrong(); mascotReact(timedOut ? "timeout" : "sad");
+      var qc = $("q-card"); qc.classList.remove("shake-card"); void qc.offsetWidth; qc.classList.add("shake-card");
+    }
     $("hud-score").textContent = bn(totalScore);
     $("progress-fill").style.width = ((idx+1)/TOTAL*100) + "%";
 
@@ -1701,6 +1947,7 @@
     else { emoji="😅"; title="লেভেল " + bn(level) + " শেষ!"; verdict="এই লেভেলটা একটু কঠিন গেল। চাইলে <b>আবার শুরু</b> করে নতুন করে চেষ্টা করো, অথবা পরের লেভেলেই এগিয়ে যাও!"; }
 
     $("result-emoji").textContent = emoji;
+    $("result-emoji").classList.remove("trophy-pop"); void $("result-emoji").offsetWidth; $("result-emoji").classList.add("trophy-pop");
     $("result-title").textContent = title;
     $("result-score").textContent = bn(score);
     $("result-total").textContent = "/" + bn(TOTAL);
@@ -1751,7 +1998,7 @@
     makeShareCard(score, TOTAL, "লেভেল " + bn(level) + " • " + selectedCat, totalScore);
     show("result");
     sndWin();
-    if(score === 5) confetti();
+    confetti(score === 5 ? 220 : 110);
   }
 
   /* ---------- ডেইলি চ্যালেঞ্জের ফলাফল ---------- */
@@ -1768,6 +2015,7 @@
     else if(score >= 3){ emoji="🙂"; title="আজকের চ্যালেঞ্জ শেষ!"; verdict="আজকের প্রশ্নগুলো একটু কঠিন ছিল। কাল আবার চেষ্টা করো!"; }
     else { emoji="😅"; title="আজকের চ্যালেঞ্জ শেষ!"; verdict="আজ একটু কঠিন গেল। হাল ছেড়ো না — কাল নতুন প্রশ্ন, নতুন সুযোগ!"; }
     $("result-emoji").textContent = emoji;
+    $("result-emoji").classList.remove("trophy-pop"); void $("result-emoji").offsetWidth; $("result-emoji").classList.add("trophy-pop");
     $("result-title").textContent = title;
     $("result-score").textContent = bn(score);
     $("result-total").textContent = "/" + bn(TOTAL);
@@ -1811,7 +2059,7 @@
     makeShareCard(score, TOTAL, "আজকের চ্যালেঞ্জ", null);
     show("result");
     sndWin();
-    if(score >= 9) confetti();
+    confetti(score >= 9 ? 220 : 110);
   }
 
   function escapeHtml(s){
@@ -1820,18 +2068,21 @@
     });
   }
 
-  function confetti(){
+  function confetti(count){
     if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var box = $("confetti");
     box.innerHTML = "";
     var colors = ["#ffd21f","#2ee06f","#ff4d5e","#c026d3","#ff9f2e","#a855f7"];
-    for(var i=0;i<70;i++){
+    for(var i=0;i<(count || 170);i++){
       var p = document.createElement("i");
       p.style.left = Math.random()*100 + "%";
       p.style.background = colors[i % colors.length];
       p.style.animationDuration = (2.2 + Math.random()*1.8) + "s";
       p.style.animationDelay = (Math.random()*0.7) + "s";
       p.style.transform = "rotate(" + Math.random()*360 + "deg)";
+      var sz = 8 + Math.random()*10;
+      p.style.width = sz + "px"; p.style.height = (sz*1.5) + "px";
+      if(i % 3 === 0) p.style.borderRadius = "50%";
       box.appendChild(p);
     }
     setTimeout(function(){ box.innerHTML = ""; }, 5200);
@@ -2272,7 +2523,7 @@
       var small = apkBtn.querySelector("small");
       var oldText = small ? small.textContent : "";
       if(small) small.textContent = "⏳ অ্যাপ তৈরি হচ্ছে, একটু অপেক্ষা করো…";
-      fetch("mathakhao-quiz.apk.b64?v=1").then(function(res){
+      fetch("mathakhao-quiz.apk.b64?v=3").then(function(res){
         if(!res.ok) throw new Error("download failed");
         return res.text();
       }).then(function(text){
