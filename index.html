@@ -2708,6 +2708,7 @@
     });
   });
   if(savedProgress) selectedCat = savedProgress.cat;
+  try{ var catParam = new URLSearchParams(location.search).get("cat"); if(catParam && CAT_ICON[catParam]) selectedCat = catParam; }catch(e){}
   paintCatButtons();
   renderBest();
   renderDailyStreak();
