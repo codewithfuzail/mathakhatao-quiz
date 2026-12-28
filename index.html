@@ -791,8 +791,8 @@
     <p class="best-line" id="best-line"></p>
     <p class="streak-line" id="daily-streak-line"></p>
 
-    <div class="cat-picker" role="group" aria-label="প্রশ্নের ধরন বেছে নাও">
-      <h2>চাইলে প্রশ্নের ধরন বেছে নাও</h2>
+    <div class="cat-picker" role="group" aria-label="ক্যাটাগরিতে চাপ দিলেই কুইজ শুরু হবে">
+      <h2>ক্যাটাগরিতে চাপ দিলেই খেলা শুরু ▶</h2>
       <div class="cat-grid">
         <button class="cat-btn selected" type="button" data-cat="সব মিলিয়ে" aria-pressed="true"><span class="cat-icon" aria-hidden="true">🎲</span><span class="cat-name">সব মিলিয়ে</span><small data-count="সব মিলিয়ে">…</small></button>
         <button class="cat-btn" type="button" data-cat="ধাঁধা" aria-pressed="false"><span class="cat-icon" aria-hidden="true">🧩</span><span class="cat-name">ধাঁধা</span><small data-count="ধাঁধা">…</small></button>
@@ -2750,7 +2750,10 @@
   })();
 
   /* ---------- বোতাম ---------- */
-  $("start-btn").addEventListener("click", function(){
+  /* Start বাটন আর ক্যাটাগরি কার্ড — দুটোই একইভাবে খেলা শুরু করে।
+     একই ক্যাটাগরিতে আগের অগ্রগতি থাকলে সেখান থেকে, নাহলে লেভেল ১ থেকে।
+     বেছে রাখা কঠিনতা (selectedDiff) যেমন আছে তেমনই থাকে। */
+  function startFromHome(){
     beep(880,.1,"sine",0);
     mode = "level"; TOTAL = 5;
     if(canResume()){
@@ -2763,7 +2766,8 @@
     } else {
       startGame();
     }
-  });
+  }
+  $("start-btn").addEventListener("click", startFromHome);
   $("new-game-btn").addEventListener("click", function(){ beep(880,.1,"sine",0); startGame(); });
   $("again-btn").addEventListener("click", function(){ if(mode !== "level"){ mode = "level"; TOTAL = 5; goHome(); } else { level++; startLevel(); } });
   $("restart-btn").addEventListener("click", startGame);
@@ -2807,7 +2811,7 @@
       selectedCat = b.getAttribute("data-cat");
       paintCatButtons();
       updateStartButton();
-      beep(740,.09,"sine",0);
+      startFromHome();
     });
   });
   if(savedProgress) selectedCat = savedProgress.cat;
