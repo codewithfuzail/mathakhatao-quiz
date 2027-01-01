@@ -1,8 +1,17 @@
 /* মাথা খাটাও কুইজ — অফলাইন সার্ভিস ওয়ার্কার */
-var CACHE = "matha-khatao-v4";
+var CACHE = "matha-khatao-v5";
 var ASSETS = [
   "./",
   "./index.html",
+  "./nsi-prostuti.html",
+  "./dudok-prostuti.html",
+  "./bcs-prostuti.html",
+  "./bank-prostuti.html",
+  "./primary-prostuti.html",
+  "./bangla-dhadha.html",
+  "./sadharon-ggan-quiz.html",
+  "./biggan-quiz.html",
+  "./khela-quiz.html",
   "./manifest.json",
   "./assets/icon.svg",
   "./assets/og-image.jpg"
@@ -30,29 +39,37 @@ self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
   var url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith(".apk.b64")) return; /* APK ডাউনলোড সবসময় নেটওয়ার্ক থেকে */ /* বাইরের অনুরোধ (ফন্ট ইত্যাদি) সরাসরি যাক */
+  if (url.pathname.endsWith(".apk.b64")) return;
 
-  /* পেজের জন্য: আগে নেটওয়ার্ক (নতুন সংস্করণ পেতে), না পেলে ক্যাশ (অফলাইন) */
+  /* পেজ: আগে নেটওয়ার্ক, না পেলে ওই পেজেরই ক্যাশ। প্রতিটি পেজ নিজের URL-এ ক্যাশ হয়,
+     তাই BCS পেজ হোমপেজের ক্যাশ মুছে ফেলতে পারে না। */
   if (e.request.mode === "navigate") {
     e.respondWith(
       fetch(e.request).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (cache) { cache.put("./index.html", copy); });
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (cache) { cache.put(e.request, copy); });
+        }
         return res;
       }).catch(function () {
-        return caches.match("./index.html");
+        return caches.match(e.request, { ignoreSearch: true }).then(function (cached) {
+          if (cached) return cached;
+          /* হোমপেজে ফিরলে হোমপেজই; অন্য পেজ ক্যাশে না থাকলে হোমপেজ দেখাও */
+          return caches.match("./index.html");
+        });
       })
     );
     return;
   }
 
-  /* বাকি ফাইলের জন্য: আগে ক্যাশ, না থাকলে নেটওয়ার্ক */
   e.respondWith(
     caches.match(e.request).then(function (cached) {
       if (cached) return cached;
       return fetch(e.request).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (cache) { cache.put(e.request, copy); });
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (cache) { cache.put(e.request, copy); });
+        }
         return res;
       });
     })
