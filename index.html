@@ -767,6 +767,11 @@
   html[data-theme="light"] .diff-btn{box-shadow:0 3px 0 rgba(154,91,0,.22)}
   html[data-theme="light"] .panel h2,html[data-theme="light"] .lb-rank,html[data-theme="light"] .lb-score{color:#9a5b00}
   @media (max-width:640px){#screen-quiz .speak-btn{min-height:36px;padding:3px 10px;font-size:14.5px}}
+
+  /* language toggle */
+  .lang-toggle{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden}
+  .lang-toggle button{background:transparent;color:var(--muted);border:0;padding:6px 12px;font-weight:700;font-size:14px;min-height:36px}
+  .lang-toggle button.active{background:var(--yellow);color:#2a0d52}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"মাথা খাটাও কুইজ","url":"https://codewithfuzail.github.io/mathakhatao-quiz/","description":"২৯৬৯টা প্রশ্ন — NSI, দুদক, BCS, ব্যাংক ও প্রাইমারি শিক্ষক চাকরির প্রস্তুতি, বাংলা ধাঁধা, সাধারণ জ্ঞান, খেলা ও বিজ্ঞান কুইজ। প্রতিদিনের চ্যালেঞ্জ আর লিডারবোর্ড।","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"bn","offers":{"@type":"Offer","price":"0","priceCurrency":"BDT"},"author":{"@type":"Person","name":"Fuzail Islam"}}
@@ -788,6 +793,7 @@
 <div class="confetti" id="confetti" aria-hidden="true"></div>
 
 <div class="top-controls" role="group" aria-label="থিম ও মিউজিক">
+  <div class="lang-toggle" role="group" aria-label="Language / ভাষা"><button type="button" id="lang-bn">বাংলা</button><button type="button" id="lang-en">English</button></div>
   <button class="top-btn" id="theme-btn" type="button" aria-label="লাইট বা ডার্ক থিম বদলাও">🌙 থিম</button>
   <button class="top-btn" id="music-btn" type="button" aria-label="ব্যাকগ্রাউন্ড মিউজিক চালু বা বন্ধ করো" aria-pressed="false">🎵 মিউজিক</button>
 </div>
@@ -5764,6 +5770,193 @@
     $("install-btn").hidden = true;
   });
 
+})();
+</script>
+
+<script>
+/* ===== Language toggle: বাংলা / English (UI only; questions stay Bengali) ===== */
+(function(){
+  "use strict";
+  var KEY="mathaKhataoLang";
+  var lang="bn";
+  try{ if(localStorage.getItem(KEY)==="en") lang="en"; }catch(e){}
+  var bnBtn=document.getElementById("lang-bn"), enBtn=document.getElementById("lang-en");
+  function mark(){ if(bnBtn)bnBtn.classList.toggle("active",lang==="bn"); if(enBtn)enBtn.classList.toggle("active",lang==="en"); document.documentElement.lang=lang; }
+  if(bnBtn)bnBtn.addEventListener("click",function(){ try{localStorage.setItem(KEY,"bn");}catch(e){} if(lang!=="bn")location.reload(); });
+  if(enBtn)enBtn.addEventListener("click",function(){ try{localStorage.setItem(KEY,"en");}catch(e){} if(lang!=="en"){lang="en";mark();startEn();} });
+  mark();
+
+  var EXACT={
+  "মাথা":"Matha","খাটাও":"Khatao","🌙 থিম":"🌙 Theme","☀️ লাইট":"☀️ Light","🌙 ডার্ক":"🌙 Dark",
+  "🎵 মিউজিক":"🎵 Music","🎵 মিউজিক ✓":"🎵 Music ✓","🔊 শব্দ":"🔊 Sound","🔇 শব্দ":"🔇 Sound",
+  "🧠 মোট":"🧠 Total","প্রশ্ন":"questions","প্রতি লেভেলে":"Per level","প্রতিটায়":"Each","সেকেন্ড":"seconds",
+  "লেভেল বাড়লে":"Higher levels,","কঠিন":"harder",
+  "হ্যালো! আমি":"Hello! I'm","বুদ্ধু প্যাঁচা":"Buddhu the Owl","🦉 মাথা খাটাতে তৈরি তো?":"🦉 Ready to use your brain?",
+  "▶ খেলা শুরু করো":"▶ Start playing","🔁 লেভেল ১ থেকে নতুন করে শুরু করো":"🔁 Restart from level 1",
+  "ক্যাটাগরিতে চাপ দিলেই খেলা শুরু ▶":"Tap a category to start ▶",
+  "NSI প্রস্তুতি":"NSI Preparation","দুদক প্রস্তুতি":"ACC (Dudok) Preparation","BCS প্রস্তুতি":"BCS Preparation",
+  "ব্যাংক প্রস্তুতি":"Bank Preparation","প্রাইমারি শিক্ষক প্রস্তুতি":"Primary Teacher Preparation",
+  "সব মিলিয়ে":"Mixed (All)","ধাঁধা":"Riddles","সাধারণ জ্ঞান":"General Knowledge","মজার হিসাব":"Fun Maths",
+  "খেলা":"Sports","সিনেমা":"Cinema","বাংলাদেশ":"Bangladesh","বিজ্ঞান":"Science",
+  "কঠিনতা বেছে নাও":"Choose difficulty","🎲 সব":"🎲 All","😊 সহজ":"😊 Easy","🤔 মাঝারি":"🤔 Medium","🔥 কঠিন":"🔥 Hard",
+  "⚔️ চ্যালেঞ্জ শুরু করো":"⚔️ Start challenge",
+  "📅 আজকের চ্যালেঞ্জ":"📅 Daily Challenge","প্রতিদিন নতুন ১০টা প্রশ্ন":"10 new questions every day",
+  "📕 ভুল উত্তরের খাতা":"📕 Mistake Notebook","ভুলগুলো আবার অনুশীলন করো":"Practice your mistakes again",
+  "🏆 লিডারবোর্ড":"🏆 Leaderboard","সবার সেরা স্কোর একসাথে":"Everyone's best scores together",
+  "👤 আমার প্রোফাইল":"👤 My Profile","নাম, ছবি আর নিজের স্কোরের হিসাব":"Name, photo and your score history",
+  "📲 অ্যাপটা ফোনে বসাও":"📲 Install the app","হোম স্ক্রিনে আইকন, অফলাইনেও খেলা যাবে":"Home-screen icon, play offline too",
+  "📱 অ্যাপ ডাউনলোড করো":"📱 Download the app","Android APK — একবার নামালে ইন্টারনেট ছাড়াই খেলা যাবে":"Android APK — play without internet after downloading",
+  "🗑️ ভুলের খাতা খালি করো":"🗑️ Clear mistake notebook",
+  "নাম বসাওনি":"No name set","নাম আর ছবি শুধু এই ফোনেই থাকে, কোথাও পাঠানো হয় না।":"Your name and photo stay only on this phone, never sent anywhere.",
+  "নাম বসাও":"Set name","✓ বসে গেছে":"✓ Saved","📷 ছবি বসাও":"📷 Set photo","ছবি সরাও":"Remove photo",
+  "মোট খেলা":"Games played","সেরা স্কোর":"Best score","টানা দিন 🔥":"Day streak 🔥",
+  "📜 আমার স্কোরের হিসাব":"📜 My score history",
+  "এখনো কোনো খেলার হিসাব নেই — একটা লেভেল শেষ করলেই এখানে জমা হবে।":"No games yet — finish a level and it will appear here.",
+  "🌍 সবার স্কোর":"🌍 Global scores","📅 এই সপ্তাহে":"📅 This week","📱 আমার ফোনে":"📱 On my phone",
+  "এখনো কোনো স্কোর জমা হয়নি — একটা লেভেল শেষ করলেই এখানে সেরা স্কোরগুলো দেখাবে।":"No scores yet — finish a level to see the best scores here.",
+  "নাম বসিয়ে খেললেই তোমার স্কোর সবার লিডারবোর্ডে উঠবে — সবাই সবার স্কোর দেখতে পারবে। ইন্টারনেট না থাকলে নিজের ফোনের স্কোরই দেখাবে।":"Set a name and play to appear on the global leaderboard. Without internet, only your phone's scores show.",
+  "▶ YouTube-এ সাবস্ক্রাইব করো":"▶ Subscribe on YouTube",
+  "⭐ প্রতিদিনের বিশেষ প্রশ্ন":"⭐ Daily special question","👀 উত্তরটা দেখাও":"👀 Show the answer",
+  "📣 বন্ধুকে আজকের ধাঁধাটা পাঠাও":"📣 Send today's riddle to a friend",
+  "কীভাবে খেলবে?":"How to play?",
+  "আগে প্রশ্নের ধরন বেছে নাও — NSI প্রস্তুতি, ধাঁধা, সাধারণ জ্ঞান, মজার হিসাব, খেলা, সিনেমা, বাংলাদেশ, বিজ্ঞান, নাকি সব মিলিয়ে। তারপর লেভেল ১ থেকে শুরু, প্রতি লেভেলে ৫টা প্রশ্ন। প্রতিদিনের চ্যালেঞ্জে থাকে ১০টা প্রশ্ন!":"First pick a category — NSI preparation, riddles, general knowledge, fun maths, sports, cinema, Bangladesh, science, or mixed. Start at level 1, 5 questions per level. The daily challenge has 10 questions!",
+  "প্রতিটা প্রশ্নের জন্য সময় মাত্র ১৫ সেকেন্ড — টাইমার শেষ হলেই উত্তর মিস!":"Only 15 seconds per question — when the timer ends, you miss it!",
+  "লেভেল শেষে স্কোর দেখে পরের লেভেলে যাও। প্রশ্ন ক্রমশ কঠিন হবে, আর একই প্রশ্ন দুবার আসবে না!":"Finish a level, see your score, move to the next. Questions get harder, and never repeat!",
+  "আটকে গেলে প্রতি লেভেলে একবার 💡 ৫০:৫০ লাইফলাইনে দুটি ভুল উত্তর বাদ দিয়ে দিতে পারবে। প্রতিদিন খেললে টানা দিনের রেকর্ডও গড়বে!":"Stuck? Once per level, the 💡 50:50 lifeline removes two wrong answers. Play daily to build a streak!",
+  "🏁 লেভেল":"🏁 Level","⭐ স্কোর":"⭐ Score","🏠 বের হও":"🏠 Quit",
+  "ভালো করে ভেবে উত্তর দাও!":"Think carefully and answer!","মাথা খাটাও, পারবেই! 🧠":"Use your brain, you can do it! 🧠",
+  "তাড়াহুড়ো নয়, ভাবো একটু!":"No rush, think a bit!","এই প্রশ্নটা মজার, তাই না? 😄":"Fun question, right? 😄",
+  "🔈 শোনো":"🔈 Listen","🔈 বাংলা ভয়েস নেই":"🔈 No Bengali voice","💡 ৫০:৫০":"💡 50:50","💡 ৫০:৫০ ব্যবহৃত":"💡 50:50 used",
+  "পরের প্রশ্ন →":"Next question →","লেভেলের ফলাফল দেখো 🏆":"See level result 🏆","ফলাফল দেখো 🏆":"See result 🏆",
+  "🚩 এই প্রশ্নে ভুল আছে? জানাও":"🚩 Mistake in this question? Report it",
+  "খেলা শেষ!":"Game over!","▶ পরের লেভেল":"▶ Next level","📣 বন্ধুকে চ্যালেঞ্জ করো":"📣 Challenge a friend",
+  "🔁 আবার শুরু (লেভেল ১ থেকে)":"🔁 Restart (from level 1)","🏠 হোমে ফিরে যাও":"🏠 Back to home",
+  "🎴 স্কোর কার্ড":"🎴 Score card","⬇️ ছবিটা নামাও":"⬇️ Download image","📤 ছবি শেয়ার করো":"📤 Share image",
+  "⬇️ আগে ছবিটা নামিয়ে নাও":"⬇️ Download the image first",
+  "WhatsApp/Facebook বোতামে লিংকসহ লেখা যাবে। ছবিটা পাঠাতে চাইলে আগে নামিয়ে নিয়ে পাঠাও, অথবা \"ছবি শেয়ার করো\" চাপো।":"The WhatsApp/Facebook buttons send the text with the link. To send the image, download it first or tap \"Share image\".",
+  "📋 লেখাটা কপি করো":"📋 Copy the text","💬 WhatsApp-এ বন্ধুকে পাঠাও":"💬 Send to a friend on WhatsApp",
+  "সব উত্তর দেখে নাও":"Review all answers",
+  "প্রতিদিন মজার কুইজ আর ধাঁধা — YouTube-এ":"Daily fun quizzes and riddles — on YouTube",
+  "মাথা খাটাও ▶":"Matha Khatao ▶","আমাদের সম্পর্কে":"About us","গোপনীয়তা নীতি":"Privacy Policy","যোগাযোগ":"Contact",
+  "বাহ! একদম ঠিক! 🎉":"Wow! Exactly right! 🎉","দারুণ মাথা খাটালে! 🧠":"Great thinking! 🧠","সাবাস! এই তো চাই! ⭐":"Bravo! That's it! ⭐",
+  "হুররে! সঠিক উত্তর! 🥳":"Hooray! Correct answer! 🥳","উঁহু, এবার হলো না! 🙈":"Oops, not this time! 🙈",
+  "আরে, একটুখানি ভুল! 😅":"Oh, just a little wrong! 😅","সময়টা পালিয়ে গেল! ⏰":"Time ran away! ⏰",
+  "হাল ছেড়ো না, পরেরটা পারবে! 💪":"Don't give up, you'll get the next one! 💪",
+  "একদম ঠিক! 🎉":"Exactly right! 🎉","দারুণ! সঠিক উত্তর! ⭐":"Great! Correct answer! ⭐",
+  "বাহ! মাথা খাটালে ঠিকই! 🧠":"Wow! You used your brain! 🧠","সাবাস! ঠিক ধরেছ! 👏":"Bravo! You got it! 👏",
+  "উঁহু, হলো না! 😅":"Oops, not quite! 😅","এবার মিস হয়ে গেল! 🙈":"Missed this one! 🙈",
+  "আরে, একটু ভুল হলো! 😬":"Oh, a little mistake! 😬","সময় শেষ! ⏰":"Time's up! ⏰",
+  "প্রথমবার খেলছ? লেভেল ১ থেকে শুরু করো, নিজের রেকর্ড গড়ো! 💪":"First time playing? Start at level 1 and set your record! 💪",
+  "🔥 প্রতিদিন খেললেই টানা দিনের রেকর্ড গড়বে!":"🔥 Play daily to build a streak record!",
+  "আজকের চ্যালেঞ্জ":"Daily Challenge","বন্ধুর চ্যালেঞ্জ":"Friend's challenge","ভুলের খাতা অনুশীলন":"Mistake notebook practice",
+  "📕 ভুলের খাতা":"📕 Mistake Notebook","অনুশীলন শেষ!":"Practice complete!",
+  "ভুলের খাতা পুরো খালি — সব ভুল শুধরে ফেলেছ! 🎉":"Mistake notebook empty — you fixed every mistake! 🎉",
+  "ভুলের খাতা এখন খালি! খেলতে গিয়ে ভুল হলেই সেগুলো এখানে জমা হবে।":"Your mistake notebook is empty! Mistakes will collect here as you play.",
+  "চ্যালেঞ্জে জিতলে!":"You won the challenge!","ড্র হয়ে গেল!":"It's a draw!","এবার হারলে!":"You lost this time!",
+  "দারুণ! এবার তোমার স্কোর পাঠিয়ে পাল্টা চ্যালেঞ্জ দাও!":"Great! Send your score back as a counter-challenge!",
+  "একদম সমান! আরেক রাউন্ড হোক?":"Perfectly equal! One more round?",
+  "হাল ছেড়ো না, পাল্টা চ্যালেঞ্জ পাঠিয়ে আবার চেষ্টা করো!":"Don't give up — send a counter-challenge and try again!",
+  "আজকের চ্যালেঞ্জ শেষ — অসাধারণ!":"Daily challenge complete — amazing!",
+  "প্রায় সবই পেরেছ! তুমি তো <b>মাথা খাটাও চ্যাম্পিয়ন</b>! কাল আবার নতুন ১০টা প্রশ্ন আসবে।":"You got almost all of them! You're a <b>Matha Khatao Champion</b>! 10 new questions tomorrow.",
+  "আজকের চ্যালেঞ্জ শেষ — দারুণ!":"Daily challenge complete — great!",
+  "খুব ভালো খেলেছ! কালকের চ্যালেঞ্জে <b>আরো ভালো</b> হবে নিশ্চয়ই।":"You played very well! Tomorrow's challenge will be <b>even better</b>.",
+  "আজকের চ্যালেঞ্জ শেষ — বেশ ভালো!":"Daily challenge complete — quite good!",
+  "অর্ধেকের বেশি পেরেছ। প্রতিদিন খেললে <b>টানা দিনের রেকর্ড</b> গড়বে!":"More than half correct. Play daily to build a <b>streak record</b>!",
+  "আজকের চ্যালেঞ্জ শেষ!":"Daily challenge complete!",
+  "আজকের প্রশ্নগুলো একটু কঠিন ছিল। কাল আবার চেষ্টা করো!":"Today's questions were a bit hard. Try again tomorrow!",
+  "আজ একটু কঠিন গেল। হাল ছেড়ো না — কাল নতুন প্রশ্ন, নতুন সুযোগ!":"A bit hard today. Don't give up — new questions, new chance tomorrow!",
+  "একটাও ভুল নেই, তুমি তো <b>মাথা খাটাও চ্যাম্পিয়ন</b>! পরের লেভেলে প্রশ্ন আরো কঠিন হবে — পারবে তো?":"Not a single mistake — you're a <b>Matha Khatao Champion</b>! Next level gets harder — can you do it?",
+  "মাত্র একটা ভুল! এই গতিতে গেলে <b>অনেক দূর</b> যাবে। পরের লেভেলের জন্য তৈরি তো?":"Only one mistake! At this pace you'll go <b>far</b>. Ready for the next level?",
+  "মাথা ভালোই খাটিয়েছ। পরের লেভেলে <b>আরেকটু মনোযোগ</b> দিলেই হবে।":"Good thinking. A bit <b>more focus</b> next level will do it.",
+  "কিছু প্রশ্ন কঠিন ছিল, তাই না? হাল ছেড়ো না — <b>পরের লেভেলে</b> ঘুরে দাঁড়াও!":"Some questions were hard, right? Don't give up — bounce back <b>next level</b>!",
+  "এই লেভেলটা একটু কঠিন গেল। চাইলে <b>আবার শুরু</b> করে নতুন করে চেষ্টা করো, অথবা পরের লেভেলেই এগিয়ে যাও!":"This level was a bit hard. <b>Restart</b> and try again, or move on to the next level!",
+  "দুঃখিত, এই ব্রাউজারে পড়ে শোনানোর সুবিধা নেই।":"Sorry, this browser can't read aloud.",
+  "ছবিটা বসানো গেল না, অন্য ছবি চেষ্টা করো।":"Couldn't set that photo, try another one.",
+  "পাঠানো হচ্ছে…":"Sending…","✓ জানানো হয়েছে, ধন্যবাদ!":"✓ Reported, thank you!","✓ এই ফোনে জমা হয়েছে":"✓ Saved on this phone",
+  "তোমার report পৌঁছেছে — প্রশ্নটা যাচাই করে ঠিক করা হবে।":"Your report arrived — the question will be checked and fixed.",
+  "ইন্টারনেট পাওয়া যায়নি, report এই ফোনেই জমা থাকল।":"No internet — the report is saved on this phone.",
+  "✓ চ্যালেঞ্জের লেখা কপি হয়ে গেছে!":"✓ Challenge text copied!","✓ কপি হয়ে গেছে!":"✓ Copied!",
+  "✓ কপি হয়ে গেছে! এখন WhatsApp বা Messenger-এ বন্ধুকে পেস্ট করে পাঠিয়ে দাও। নিচের সবুজ বোতামে সরাসরি WhatsApp-এও পাঠাতে পারবে।":"✓ Copied! Paste it to a friend on WhatsApp or Messenger, or use the green button below for WhatsApp.",
+  "কপি করা গেল না। নিচের লেখাটা চেপে ধরে কপি করে বন্ধুকে পাঠাও, অথবা সবুজ বোতামে WhatsApp-এ পাঠাও।":"Couldn't copy. Long-press the text below to copy it, or send via the green WhatsApp button.",
+  "কপি করা গেল না। লেখাটা চেপে ধরে কপি করে বন্ধুকে পাঠাও, অথবা সবুজ বোতামে WhatsApp-এ পাঠাও।":"Couldn't copy. Long-press the text to copy it, or send via the green WhatsApp button.",
+  "✓ কপি হয়ে গেছে! WhatsApp বা Messenger-এ বন্ধুকে পেস্ট করে পাঠিয়ে দাও।":"✓ Copied! Paste it to a friend on WhatsApp or Messenger.",
+  "কপি করা গেল না। ধাঁধাটা লিখে বন্ধুকে পাঠাও, সঙ্গে ওয়েবসাইটের লিংকটা দিও।":"Couldn't copy. Write the riddle to your friend with the website link.",
+  "✓ ধাঁধাটা কপি হয়ে গেছে!":"✓ Riddle copied!",
+  "অজানা খেলোয়াড়":"Unknown player","আমি":"Me",
+  "📅 এই সপ্তাহের স্কোর লোড হচ্ছে…":"📅 Loading this week's scores…","🌍 সবার স্কোর লোড হচ্ছে…":"🌍 Loading global scores…",
+  "ইন্টারনেট পাওয়া যাচ্ছে না — আপাতত নিজের ফোনের স্কোরই দেখাচ্ছে।":"No internet — showing your phone's scores for now.",
+  "⏳ অ্যাপ তৈরি হচ্ছে, একটু অপেক্ষা করো…":"⏳ Preparing the app, please wait…",
+  "✅ ডাউনলোড শুরু হয়েছে — ফাইলটা খুলে ইনস্টল করো":"✅ Download started — open the file to install",
+  "❌ ডাউনলোড হয়নি, ইন্টারনেট দেখে আবার চেষ্টা করো":"❌ Download failed, check your internet and try again",
+  "ভুলের খাতা পুরো খালি করে দেবে?":"Clear the whole mistake notebook?",
+  "জানুয়ারি":"January","ফেব্রুয়ারি":"February","মার্চ":"March","এপ্রিল":"April","মে":"May","জুন":"June",
+  "জুলাই":"July","আগস্ট":"August","সেপ্টেম্বর":"September","অক্টোবর":"October","নভেম্বর":"November","ডিসেম্বর":"December"
+  };
+  var PHRASES=[
+  ["🎲 সব মিলিয়ে","🎲 Mixed (All)"],["🛡️ NSI প্রস্তুতি","🛡️ NSI Preparation"],["⚖️ দুদক প্রস্তুতি","⚖️ ACC (Dudok) Preparation"],
+  ["🎓 BCS প্রস্তুতি","🎓 BCS Preparation"],["🏦 ব্যাংক প্রস্তুতি","🏦 Bank Preparation"],["🍎 প্রাইমারি শিক্ষক প্রস্তুতি","🍎 Primary Teacher Preparation"],
+  ["🧩 ধাঁধা","🧩 Riddles"],["🌍 সাধারণ জ্ঞান","🌍 General Knowledge"],["🔢 মজার হিসাব","🔢 Fun Maths"],
+  ["⚽ খেলা","⚽ Sports"],["🎬 সিনেমা","🎬 Cinema"],["🇧🇩 বাংলাদেশ","🇧🇩 Bangladesh"],["🔬 বিজ্ঞান","🔬 Science"],
+  ["টা ধাঁধা"," riddles"],["টা প্রশ্ন"," questions"],["টা ভুল জমা আছে — অনুশীলন করো"," mistakes saved — practice them"],
+  ["🏅 তোমার সেরা: লেভেল","🏅 Your best: level"],[", স্কোর",", score"],
+  ["🔥 টানা","🔥 "],[" দিন খেলছ — আজকের খেলাও হয়ে গেছে!","-day streak — played today too!"],
+  [" দিন চলছে — আজ খেললেই","-day streak — play today to make it"],[" দিন হবে!"," days!"],
+  ["▶ লেভেল","▶ Continue from level"],[" থেকে চালিয়ে যাও",""],
+  ["শেষবার","Last time in "],["-এ লেভেল"," you reached level"],[" পর্যন্ত গিয়েছিলে, মোট স্কোর",", total score"],
+  ["টা সঠিক!"," correct!"],["সঠিক উত্তর:","Correct answer:"],
+  [" শেষ — পুরো ৫-এ ৫!"," complete — a perfect 5/5!"],[" শেষ — দারুণ!"," complete — great!"],
+  [" শেষ — বেশ ভালো!"," complete — quite good!"],[" শেষ!"," complete!"],["লেভেল","Level"],
+  ["এ পর্যন্ত মোট স্কোর:","Total score so far:"],["🏅 নতুন রেকর্ড! তোমার সেরা: লেভেল","🏅 New record! Your best: level"],
+  ["-এ যাও",""],["খাতায় এখনো","Still "],["টা ভুল বাকি আছে। আবার অনুশীলন করলেই কমে যাবে।"," mistakes left in the notebook. Practice again to reduce them."],
+  ["</b> পেয়েছিল <b>","</b> scored <b>"],["</b>, তুমি পেলে <b>","</b>, you scored <b>"],
+  ["🔥 টানা <b>","🔥 <b>"],["</b> দিন খেলছ!","</b>-day streak!"],
+  ["আজ খেলা হয়ে গেছে — স্কোর","Played today — score"],["/১০ • আবার খেলতে চাপো","/10 • tap to play again"],
+  ["মোট স্কোর:","Total score:"],["তুমি কত পাবে? খেলে দেখো!","How much will you score? Play and see!"],
+  [" তোমাকে চ্যালেঞ্জ করেছে! সে পেয়েছে"," challenged you! They scored"],["। একই",". Play the same "],
+  ["টা প্রশ্ন খেলে হারাতে পারবে?"," questions and beat them?"],
+  ["টা খেলার হিসাব"," games on record"],["-এর চ্যালেঞ্জ","'s challenge"],["বন্ধু","Friend"],
+  ["তারা রেটিং:","Star rating:"],["/৩","/3"],["/৫","/5"],["৫০:৫০","50:50"]
+  ];
+  var ATTRS={"তোমার নাম":"Your name","লিডারবোর্ডে তোমার নাম":"Your name on the leaderboard",
+  "থিম ও মিউজিক":"Theme and music","লাইট বা ডার্ক থিম বদলাও":"Toggle light or dark theme",
+  "ব্যাকগ্রাউন্ড মিউজিক চালু বা বন্ধ করো":"Toggle background music","ক্যাটাগরিতে চাপ দিলেই কুইজ শুরু হবে":"Tap a category to start the quiz",
+  "কঠিনতা বেছে নাও":"Choose difficulty","শব্দ চালু বা বন্ধ করো":"Toggle sound","কুইজ":"Quiz","বাকি সময়":"Time left",
+  "প্রশ্নটা পড়ে শোনাও":"Read the question aloud","৫০:৫০ লাইফলাইন — দুটি ভুল উত্তর বাদ দাও, প্রতি লেভেলে একবার":"50:50 lifeline — remove two wrong answers, once per level",
+  "তারা রেটিং":"Star rating","তোমার ছবি":"Your photo","তোমার স্কোর কার্ডের ছবি":"Your score card image",
+  "মাথা খাটাও চ্যানেলের লোগো — বাল্বের ভেতরে মস্তিষ্ক আর প্রশ্নবোধক চিহ্ন":"Matha Khatao channel logo — a brain and question mark inside a bulb"};
+  var SKIP={ "q-text":1,"options":1,"fb-explain":1,"daily-q":1,"daily-answer":1,"review-list":1,"share-text":1 };
+  function skipped(n){ while(n&&n!==document.body){ if(n.id&&SKIP[n.id])return true; n=n.parentNode; } return false; }
+  function digits(t){ return t.replace(/[০-৯]/g,function(d){return "0123456789"["০১২৩৪৫৬৭৮৯".indexOf(d)];}); }
+  function tr(t){
+    var lead=t.match(/^\s*/)[0], trail=t.match(/\s*$/)[0], core=t.trim();
+    if(!core)return t;
+    if(EXACT[core])return lead+EXACT[core]+trail;
+    var out=core, changed=false;
+    for(var i=0;i<PHRASES.length;i++){ if(out.indexOf(PHRASES[i][0])>=0){ out=out.split(PHRASES[i][0]).join(PHRASES[i][1]); changed=true; } }
+    if(changed||/[০-৯]/.test(out)) return lead+digits(out)+trail;
+    return t;
+  }
+  function apply(root){
+    root=root||document.body;
+    var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    var nodes=[]; while(walker.nextNode())nodes.push(walker.currentNode);
+    nodes.forEach(function(n){ if(!skipped(n.parentNode)){ var v=tr(n.nodeValue); if(v!==n.nodeValue)n.nodeValue=v; } });
+    root.querySelectorAll("[placeholder],[aria-label],[alt],[title]").forEach(function(el){
+      ["placeholder","aria-label","alt","title"].forEach(function(a){
+        var v=el.getAttribute(a); if(v&&ATTRS[v])el.setAttribute(a,ATTRS[v]);
+      });
+    });
+  }
+  var busy=false;
+  var obs=new MutationObserver(function(muts){
+    if(busy)return; busy=true;
+    muts.forEach(function(m){ m.addedNodes.forEach(function(n){ if(n.nodeType===1)apply(n); else if(n.nodeType===3&&!skipped(n.parentNode))n.nodeValue=tr(n.nodeValue); });
+      if(m.type==="characterData"&&!skipped(m.target.parentNode)){ var v=tr(m.target.nodeValue); if(v!==m.target.nodeValue)m.target.nodeValue=v; } });
+    busy=false;
+  });
+  var started=false;
+  function startEn(){ if(started)return; started=true; apply(); obs.observe(document.body,{childList:true,subtree:true,characterData:true}); }
+  if(lang==="en")startEn();
 })();
 </script>
 </body>
