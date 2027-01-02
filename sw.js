@@ -1,5 +1,5 @@
 /* মাথা খাটাও কুইজ — অফলাইন সার্ভিস ওয়ার্কার */
-var CACHE = "matha-khatao-v5";
+var CACHE = "matha-khatao-v6";
 var ASSETS = [
   "./",
   "./index.html",
@@ -12,6 +12,9 @@ var ASSETS = [
   "./sadharon-ggan-quiz.html",
   "./biggan-quiz.html",
   "./khela-quiz.html",
+  "./about.html",
+  "./privacy.html",
+  "./contact.html",
   "./manifest.json",
   "./assets/icon.svg",
   "./assets/og-image.jpg"
